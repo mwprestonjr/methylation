@@ -74,7 +74,12 @@ within qc).
    `DETECTION_P_THRESHOLD` (0.01).
 2. **Sex**: predicted sex (minfi `getSex`, X/Y intensities) is compared with
    reported sex; discordant samples are removed (`REMOVE_SEX_DISCORDANT`).
-   Samples with unknown reported sex are never called discordant.
+   Samples with unknown reported sex are never called discordant. The
+   prediction is minfi's (median Y - median X copy number < -2 is female),
+   computed in `check_sex` (`R/idat_qc.R`) rather than by `getSex`, which
+   stops the whole run if one sample's medians aren't finite. Such a sample
+   (e.g. an array with no signal) gets predicted sex `Unknown` and
+   `sex_check_failed`, and is always removed.
 3. **Duplicate arrays**: one array is kept per person, so later modules
    don't count a person twice (in mQTL mapping, two arrays with the same
    genotypes). A person is identified by GP2ID, or `clinical_id` if there is

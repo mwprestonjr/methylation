@@ -172,9 +172,12 @@ if (sum(failed_samples) > 0) {
 
 cat("\nRemoving failed samples...\n")
 sex_discordant    <- sex_check$sex_discordant %in% TRUE
-samples_to_remove <- failed_samples |
+# Samples whose X/Y copy number can't be computed (check_sex) have broken
+# intensities, so they are removed whatever REMOVE_SEX_DISCORDANT says
+samples_to_remove <- failed_samples | sex_check$sex_check_failed |
                      (REMOVE_SEX_DISCORDANT & sex_discordant)
 cat("Removing sex discordant samples:", REMOVE_SEX_DISCORDANT, "\n")
+cat("Removing samples whose sex check failed:", sum(sex_check$sex_check_failed), "\n")
 
 # 4a. Duplicate arrays of one person (GP2ID, or clinical_id without one)
 # among the samples passing so far: keep the best by DUPLICATE_METRIC, or
@@ -226,6 +229,7 @@ qc_metrics <- data.frame(
   predicted_sex      = sex_check$predicted_sex,
   reported_sex_label = sex_check$reported_sex_label,
   sex_discordant     = sex_check$sex_discordant,
+  sex_check_failed   = sex_check$sex_check_failed,  # X/Y copy number not finite
   failed_detection   = failed_samples,
   duplicate_replicate = dup_replicate,          # another array of the person was kept
   duplicate_swap     = dup_swap,                # arrays of the person disagree (qc_duplicates.csv)

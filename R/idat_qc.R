@@ -62,19 +62,41 @@ sesame_qc_stats <- function(basenames, cores = max(1, parallel::detectCores() - 
 # Predicted vs reported sex per sample, in the column order of mSet (a raw
 # MethylSet). reported_sex is "Female"/"Male" (R12); anything else is
 # "Unknown" and never counts as discordant. xMed/yMed are the median X and Y
-# chromosome intensities getSex uses (plotted in qc_03)
+# chromosome intensities getSex uses (plotted in qc_03).
+# Same prediction as minfi::getSex (yMed - xMed < cutoff is F), computed here
+# because getSex stops the whole run (kmeans: "initial centers are not
+# distinct") when one sample's xMed or yMed isn't finite. Such samples get
+# predicted_sex "Unknown" and sex_check_failed TRUE (removed in qc/2_qc.R)
 check_sex <- function(mSet, reported_sex, cutoff = -2) {
-  predicted <- minfi::getSex(minfi::mapToGenome(mSet), cutoff = cutoff)
+  gmSet <- minfi::mapToGenome(mSet)
+  CN    <- minfi::getCN(gmSet)
+  chr   <- as.character(GenomicRanges::seqnames(gmSet))
+  xMed  <- matrixStats::colMedians(CN, rows = which(chr == "chrX"), na.rm = TRUE)
+  yMed  <- matrixStats::colMedians(CN, rows = which(chr == "chrY"), na.rm = TRUE)
+  ok    <- is.finite(xMed) & is.finite(yMed)
+  if (!any(ok)) {
+    stop("No sample has finite X and Y copy number medians - check the rgSet ",
+         "(e.g. NA intensities from read.metharray.exp)")
+  }
+  if (any(!ok)) {
+    cat("Samples whose X/Y copy number can't be computed (sex check failed):", sum(!ok), "\n")
+    print(data.frame(Sample  = colnames(CN)[!ok], xMed = xMed[!ok], yMed = yMed[!ok],
+                     na_cn   = colSums(is.na(CN[, !ok, drop = FALSE])),
+                     zero_cn = colSums(CN[, !ok, drop = FALSE] == -Inf, na.rm = TRUE),
+                     row.names = NULL))
+  }
+  predicted <- ifelse(!ok, "Unknown", ifelse(yMed - xMed < cutoff, "F", "M"))
   reported_sex_label <- dplyr::case_when(reported_sex == "Female" ~ "F",
                                          reported_sex == "Male"   ~ "M",
                                          TRUE                     ~ "Unknown")
   data.frame(reported_sex       = reported_sex,
-             predicted_sex      = predicted$predictedSex,
+             predicted_sex      = predicted,
              reported_sex_label = reported_sex_label,
-             sex_discordant     = reported_sex_label != predicted$predictedSex &
+             sex_discordant     = ok & reported_sex_label != predicted &
                                   reported_sex_label != "Unknown",
-             xMed               = predicted$xMed,
-             yMed               = predicted$yMed,
+             sex_check_failed   = !ok,
+             xMed               = xMed,
+             yMed               = yMed,
              row.names = NULL)
 }
 
