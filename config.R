@@ -2,7 +2,7 @@
 # Configuration - shared
 # Author: GP2 Subtypes and Mechanisms - M.E., M.P.
 # Date: April 23, 2026
-# Updated: Nov 5, 2026
+# Updated: Dec 14, 2026
 # Description: Settings shared by all modules: the data sources (input paths,
 #              output directory), figure settings, and the files one module
 #              writes and another reads. Settings used by only one module are
@@ -58,9 +58,13 @@ if (DATA_SOURCE == "ppmi_p140") {
 if (DATA_SOURCE == "psomagen") {
   # Psomagen deliveries (EPICv2). Sample sheet: qc/1_build_sample_sheet_psomagen.R
   # Datasets to process together; each has <DIR_DELIVERY>/<ID>/<ID>_QC_table.csv
-  # and its idat files under <DIR_DELIVERY>/<ID>/<Sentrix_ID>/
-  DATASETS     <- c("AB00000952",
-                    "AB00000963")
+  # and its idat files under <DIR_DELIVERY>/<ID>/<Sentrix_ID>/. All are the
+  # Nigeria-PD cohort. AB00000952 and AB00000963 are cases only; the 11 added
+  # in Dec 2026 bring ~1,300 controls (overview/psomagen_deliveries.R)
+  DATASETS     <- c("AB00000952", "AB00000963",
+                    "AB00000964", "AB00000966", "AB00000967", "AB00000968",
+                    "AB00000969", "AB00000970", "AB00000971", "AB00000972",
+                    "AB00000973", "AB00000977", "AB00001007")
   DIR_DELIVERY <- "/mnt/psomagen_delivery/nba-samples"
 
   PPMI_GENETICS <- NULL   # no monogenic variant data

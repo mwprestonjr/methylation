@@ -32,7 +32,7 @@ when a file is replaced.
 | PPMI participant status (cohort, enrollment age) | `PARTICIPANT_STATUS` | `config.R` | PPMI (LONI) study data | - |
 | PPMI age at visit | `AGE_AT_VISIT` | `config.R` | PPMI (LONI) study data | - |
 | PPMI genetic status (LRRK2, GBA, ... carriers) | `PPMI_GENETICS` | `config.R` | PPMI (LONI) study data, Indiana University genetic consensus | 2025-10-25 consensus |
-| Psomagen deliveries (idat files and QC tables) | `DATASETS`, `DIR_DELIVERY` | `config.R` | Psomagen, GP2 deliveries (`gp2-psomagen` bucket) | Deliveries AB00000952, AB00000963 |
+| Psomagen deliveries (idat files and QC tables) | `DATASETS`, `DIR_DELIVERY` | `config.R` | Psomagen, GP2 deliveries (`gp2-psomagen` bucket) | Deliveries AB00000952, AB00000963; AB00000964, AB00000966-AB00000973, AB00000977, AB00001007 (added Dec 2026) |
 
 **GP2 data**
 
