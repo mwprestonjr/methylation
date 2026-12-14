@@ -2,11 +2,12 @@
 # Configuration - overview module (overview/ scripts)
 # Author: GP2 Subtypes and Mechanisms - M.P.
 # Date: Nov 5, 2026
-# Updated: Nov 11, 2026
-# Description: Settings used only by overview/sample_overview.R and
-#              overview/array_comparison.R. Source after config.R. Outputs
-#              cover all data sources, so they sit next to the per-source
-#              output folders rather than in one of them
+# Updated: Dec 10, 2026
+# Description: Settings used only by overview/sample_overview.R,
+#              overview/array_comparison.R and overview/psomagen_deliveries.R.
+#              Source after config.R. Outputs cover all data sources, so they
+#              sit next to the per-source output folders rather than in one
+#              of them
 # =============================================================================
 
 # --- Stages ------------------------------------------------------------------
@@ -39,6 +40,14 @@ OVERVIEW_ISLAND_COLORS <- c(Island = "#2a78d6", Shore = "#eb6834", Shelf = "#1ba
 # mqtl/3_mqtl.R); ancestries without it are skipped
 OVERVIEW_MQTL_TESTED_FILE <- "mqtl_cpgs_tested.tsv.gz"
 
+# --- New Psomagen deliveries (psomagen_deliveries.R) -------------------------
+
+# Deliveries in DIR_DELIVERY (config.R) not yet in DATASETS, summarized before
+# deciding which to add
+OVERVIEW_NEW_DELIVERIES <- c("AB00000964", "AB00000966", "AB00000967", "AB00000968",
+                             "AB00000969", "AB00000970", "AB00000971", "AB00000972",
+                             "AB00000973", "AB00000977", "AB00001007")
+
 # --- Outputs -----------------------------------------------------------------
 
 DIR_OVERVIEW     <- file.path(dirname(DIR_OUTPUT), "reports", "overview")
@@ -48,3 +57,5 @@ OVERVIEW_TABLE1  <- file.path(DIR_OVERVIEW, "overview_table1.csv")   # formatted
 OVERVIEW_ARRAY_SUMMARY <- file.path(DIR_OVERVIEW, "array_comparison_summary.csv")   # section x metric: probe and site counts, overlap, replicates, QC and mQTL overlap
 OVERVIEW_ARRAY_CONTEXT <- file.path(DIR_OVERVIEW, "array_comparison_context.csv")   # overlap category x island context / gene region: n and percent
 OVERVIEW_ARRAY_SITES   <- file.path(DIR_OVERVIEW, "array_comparison_sites.csv.gz")  # one row per CpG site on either array: presence, probes, design, position, QC and mQTL status
+# psomagen_deliveries.R
+OVERVIEW_DELIVERY_COUNTS <- file.path(DIR_OVERVIEW, "psomagen_new_deliveries_counts.csv")  # delivery (or All) x variable x level x phenotype: n people

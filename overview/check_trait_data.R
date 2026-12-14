@@ -9,8 +9,11 @@
 #              a value at the first of EWAS_CLINICAL_VISIT_MONTHS (by
 #              phenotype), samples with a value at any visit and after
 #              baseline, the distribution, and whether there is enough data to
-#              test. Fits no models and reads no M values. Not part of
-#              `make`. Saves EWAS_TRAIT_CHECK_FILE (counts only)
+#              test. Psomagen also includes the deliveries not yet in the
+#              pipeline (OVERVIEW_NEW_DELIVERIES, overview/config.R), from
+#              their QC tables, so their traits are checked before QC. Fits
+#              no models and reads no M values. Not
+#              part of `make`. Saves EWAS_TRAIT_CHECK_FILE (counts only)
 # Usage:       Rscript overview/check_trait_data.R
 # =============================================================================
 
@@ -18,10 +21,12 @@
 
 library(tidyverse)
 
-# config.R needs a data source; both are checked below, by DIR_OUTPUTS
-DATA_SOURCE <- "ppmi_p140"
+# config.R needs a data source; both are checked below, by DIR_OUTPUTS.
+# Psomagen, so that DIR_DELIVERY is set for the new deliveries
+DATA_SOURCE <- "psomagen"
 source("config.R")
 source("ewas/config.R")
+source("overview/config.R")
 
 # --- Settings ----------------------------------------------------------------
 
@@ -102,8 +107,32 @@ load_samples <- function(source) {
   with_id
 }
 
+# New Psomagen deliveries: GP2IDs from their QC tables, phenotype from the
+# master key (GP2_phenotype), as qc/1_build_sample_sheet_psomagen.R does.
+# Added to the Psomagen samples below
+load_new_deliveries <- function() {
+  ids <- map(OVERVIEW_NEW_DELIVERIES, function(d) {
+    f <- file.path(DIR_DELIVERY, d, paste0(d, "_QC_table.csv"))
+    if (file.exists(f)) read.csv(f, colClasses = "character")$Sample_ID else character(0)
+  }) %>% unlist() %>% unique()
+  if (length(ids) == 0) {
+    cat("New deliveries: no QC tables found in", DIR_DELIVERY, "(not added)\n")
+    return(NULL)
+  }
+  key <- read.csv(GP2_MASTER_KEY, colClasses = "character") %>%
+    distinct(GP2ID, .keep_all = TRUE) %>%
+    select(GP2ID, phenotype = GP2_phenotype)
+  with_id <- tibble(GP2ID = ids) %>% left_join(key, by = "GP2ID")
+  cat("New deliveries:", length(ids), "people in", length(OVERVIEW_NEW_DELIVERIES),
+      "deliveries\n")
+  with_id
+}
+
 cat("Loading the final sample sheets...\n")
 samples <- map(set_names(DATA_SOURCES), load_samples)
+samples$psomagen <- bind_rows(samples$psomagen, load_new_deliveries()) %>%
+  distinct(GP2ID, .keep_all = TRUE)
+cat("psomagen with the new deliveries:", nrow(samples$psomagen), "people\n")
 all_ids <- unlist(map(samples, "GP2ID"))
 
 # --- 2. Clinical data and master key -----------------------------------------
@@ -211,6 +240,7 @@ wide <- coverage %>%
 cat("\nSamples with a known value at baseline (-: not in the file; too few:",
     "fewer than", EWAS_TRAIT_MIN_N, "samples, or fewer than 2 levels with",
     EWAS_TRAIT_MIN_LEVEL_N, "):\n")
+options(width = 200)   # one column per data source, side by side
 print(as.data.frame(wide), row.names = FALSE, right = FALSE)
 
 cat("\nTestable items per data source:\n")
